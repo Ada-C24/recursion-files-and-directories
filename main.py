@@ -44,10 +44,18 @@ def print_files(file):
     # what's the recursive case?
     # what's the base case (how do we know to stop recursing)?
     # when should we print?
-    pass
+    
+    if not file.is_dir:
+        print(file.name)
+    else:
+        for child in file.files:
+            print_files(child)
 
 print("== print_files ==")
 print_files(my_dir)
+# regular_file = File("regular")
+# print_files(regular_file)
+# exit()
 
 # should print
 # fortune
@@ -60,10 +68,39 @@ def print_dirs(file):
     # what's the recursive case?
     # what's the base case (how do we know to stop recursing)?
     # when should we print?
-    pass
+    if file.is_dir:
+        print(file.name)
+        for child in file.files:
+            print_dirs(child)
 
 print("== print_dirs ==")
 print_dirs(my_dir)
+
+def print_custom(file, action):
+    # what's the recursive case?
+    # what's the base case (how do we know to stop recursing)?
+    # when should we print?
+    action(file)
+
+    if file.is_dir:
+        for child in file.files:
+            print_custom(child, action)
+
+print("== print_custom ==")
+print_custom(my_dir, lambda f: print(f.name))
+
+def print_if_file(file):
+    if not file.is_dir:
+        print(file.name)
+
+def print_if_dir(file):
+    if file.is_dir:
+        print(file.name)
+
+print("== print_custom file ==")
+print_custom(my_dir, print_if_file)
+print("== print_custom dir ==")
+print_custom(my_dir, print_if_dir)
 
 # should print
 # root
@@ -86,9 +123,13 @@ def print_indented(file, depth=0):
     # how do we update the depth passed in the parameters?
 
     # the following code can be used to build the indentation based on the depth
-    # indent = "    " * depth
+    indent = "    " * depth
     
-    pass
+    print(f"{indent}{file.name}")
+
+    if file.is_dir:
+        for child in file.files:
+            print_indented(child, depth + 1)
 
 print("== print_indented ==")
 print_indented(my_dir)
@@ -104,6 +145,30 @@ print_indented(my_dir)
 #         harvest
 #         journey
 #     capture
+
+# return the file structure if it exists
+# otherwise return None
+def is_name_present(file, name):
+    is_this_file = file.name == name
+    if is_this_file:
+        return file
+    
+    result = None
+    if file.is_dir:
+        for child in file.files:
+            result = is_name_present(child, name)
+            if result:
+                break
+
+    return result
+
+print("== is_name_present not present ==")
+print(is_name_present(my_dir, "foo"))
+print("== is_name_present present ==")
+print(is_name_present(my_dir, "harvest").name)
+print("== is_name_present root ==")
+print(is_name_present(my_dir, "root").name)
+
 
 #
 # SUPER ULTRA BONUS QUESTION
